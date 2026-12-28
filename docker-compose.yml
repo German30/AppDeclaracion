@@ -6,8 +6,13 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: ${MYSQL_DATABASE}
+    # 3307 en la máquina para no chocar con un MySQL local en 3306
+    ports:
+      - "3307:3306"
     volumes:
       - mysql_data:/var/lib/mysql
+      # Se carga solo cuando el volumen está vacío (primera vez en una máquina): crea todas las tablas
+      - ./db/appdeclaracion.sql:/docker-entrypoint-initdb.d/01_appdeclaracion.sql:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
       interval: 5s
